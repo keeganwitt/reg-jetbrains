@@ -16,7 +16,7 @@ class RegParser : PsiParser {
         private val token get() = b.tokenType
         private fun advance() = b.advanceLexer()
         private fun error(message: String) = b.error(message)
-        private fun atEnd() = b.eof() || token == RegTokens.NEWLINE || token == RegTokens.COMMENT
+        private fun atEnd() = b.eof() || token == RegTokens.NEWLINE
 
         fun parse(root: IElementType) {
             val file = b.mark()
@@ -29,7 +29,7 @@ class RegParser : PsiParser {
             } else error("Expected Windows Registry Editor Version 5.00 or REGEDIT4 header")
             while (!b.eof()) {
                 when (token) {
-                    RegTokens.NEWLINE, RegTokens.COMMENT -> advance()
+                    RegTokens.NEWLINE -> advance()
                     RegTokens.LEFT_BRACKET -> parseSection()
                     else -> parseEntry()
                 }
@@ -38,17 +38,19 @@ class RegParser : PsiParser {
         }
 
         private fun skipLines() {
-            while (token == RegTokens.NEWLINE || token == RegTokens.COMMENT) advance()
+            while (token == RegTokens.NEWLINE) advance()
         }
 
         private fun parseSection() {
             val node = b.mark()
             advance()
             if (token == RegTokens.DELETE) advance()
-            if (token == RegTokens.PATH && !b.tokenText.isNullOrBlank()) advance()
+            val hasPath = token == RegTokens.PATH && !b.tokenText.isNullOrBlank()
+            if (hasPath) advance()
             else error("Expected Registry key path")
-            section = token == RegTokens.RIGHT_BRACKET
-            if (section) advance() else error("Expected closing ]")
+            val hasClosing = token == RegTokens.RIGHT_BRACKET
+            if (hasClosing) advance() else error("Expected closing ]")
+            section = hasPath && hasClosing
             finishLine()
             node.done(RegTokens.SECTION)
         }
@@ -95,8 +97,10 @@ class RegParser : PsiParser {
 
         private fun dword() {
             advance()
-            if (token == RegTokens.NUMBER && b.tokenText!!.length in 1..8) advance()
-            else error("Expected 1 to 8 hexadecimal digits for DWORD")
+            if (token == RegTokens.NUMBER && b.tokenText!!.length in 1..8) {
+                if (b.rawLookup(-1) != RegTokens.DWORD_TYPE) error("Unexpected whitespace after dword:")
+                advance()
+            } else error("Expected 1 to 8 hexadecimal digits for DWORD")
         }
 
         private fun hex(): Boolean {
@@ -145,7 +149,6 @@ class RegParser : PsiParser {
                 error("Unexpected text after entry")
                 discardLine()
             }
-            if (token == RegTokens.COMMENT) advance()
             if (token == RegTokens.NEWLINE) advance()
         }
 

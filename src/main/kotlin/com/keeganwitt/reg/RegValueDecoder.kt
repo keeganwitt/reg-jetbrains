@@ -37,7 +37,8 @@ object RegValueDecoder {
         if (id in listOf(4, 5, 11)) {
             val expected = if (id == 11) 8 else 4
             val bigEndian = if (id == 5) bytes else bytes.reversedArray()
-            return RegDecodedValue(number(BigInteger(1, bigEndian), expected * 2))
+            val value = BigInteger(1, bigEndian)
+            return RegDecodedValue(number(value, expected * 2), raw = value.toString())
         }
         if (id !in listOf(1, 2, 7)) return RegDecodedValue(byteCount(bytes.size))
         if (bytes.size > MAX_DECODE_BYTES) return RegDecodedValue("${byteCount(bytes.size)} (preview omitted)")
@@ -52,13 +53,13 @@ object RegValueDecoder {
             if (!decoded.endsWith('\u0000')) return problem("missing NUL terminator")
             val content = decoded.dropLast(1)
             if ('\u0000' in content) return problem("embedded NUL")
-            return RegDecodedValue(quoted(content))
+            return RegDecodedValue(quoted(content), raw = content)
         }
-        if (decoded == "\u0000" || decoded == "\u0000\u0000") return RegDecodedValue("[]")
+        if (decoded == "\u0000" || decoded == "\u0000\u0000") return RegDecodedValue("[]", raw = "")
         if (!decoded.endsWith("\u0000\u0000")) return problem("missing double NUL terminator")
         val strings = decoded.dropLast(2).split('\u0000')
         if (strings.any { it.isEmpty() }) return problem("empty item before end of multi-string")
-        return RegDecodedValue(bounded(strings.joinToString(", ", "[", "]") { quoted(it) }))
+        return RegDecodedValue(bounded(strings.joinToString(", ", "[", "]") { quoted(it) }), raw = strings.joinToString("\n"))
     }
 
     fun number(value: BigInteger, width: Int) = "$value (0x${value.toString(16).padStart(width, '0')})"
@@ -82,4 +83,4 @@ object RegValueDecoder {
         else text.substring(0, text.offsetByCodePoints(0, MAX_PREVIEW_CHARACTERS - 1)) + "…"
 }
 
-data class RegDecodedValue(val preview: String, val problem: String? = null)
+data class RegDecodedValue(val preview: String, val problem: String? = null, val raw: String? = null)

@@ -1,0 +1,46 @@
+<templateSet group="Windows Registry">
+  <template name="key" value="[$ROOT$\$SUBKEY$]&#10;$END$" description="Registry key section" toReformat="false" toShortenFQNames="false">
+    <variable name="ROOT" expression="enum(&quot;HKEY_CURRENT_USER&quot;,&quot;HKEY_LOCAL_MACHINE&quot;,&quot;HKEY_CLASSES_ROOT&quot;,&quot;HKEY_USERS&quot;,&quot;HKEY_CURRENT_CONFIG&quot;)" defaultValue="&quot;HKEY_CURRENT_USER&quot;" alwaysStopAt="true"/>
+    <variable name="SUBKEY" expression="" defaultValue="&quot;Software\\Example&quot;" alwaysStopAt="true"/>
+    <context><option name="REG" value="true"/></context>
+  </template>
+  <template name="delkey" value="[-$ROOT$\$SUBKEY$]&#10;$END$" description="Delete Registry key section" toReformat="false" toShortenFQNames="false">
+    <variable name="ROOT" expression="enum(&quot;HKEY_CURRENT_USER&quot;,&quot;HKEY_LOCAL_MACHINE&quot;,&quot;HKEY_CLASSES_ROOT&quot;,&quot;HKEY_USERS&quot;,&quot;HKEY_CURRENT_CONFIG&quot;)" defaultValue="&quot;HKEY_CURRENT_USER&quot;" alwaysStopAt="true"/>
+    <variable name="SUBKEY" expression="" defaultValue="&quot;Software\\Example&quot;" alwaysStopAt="true"/>
+    <context><option name="REG" value="true"/></context>
+  </template>
+  <template name="sz" value="&quot;$NAME$&quot;=&quot;$VALUE$&quot;$END$" description="String value (REG_SZ)" toReformat="false" toShortenFQNames="false">
+    <variable name="NAME" expression="" defaultValue="&quot;Name&quot;" alwaysStopAt="true"/>
+    <variable name="VALUE" expression="" defaultValue="&quot;&quot;" alwaysStopAt="true"/>
+    <context><option name="REG" value="true"/></context>
+  </template>
+  <template name="dword" value="&quot;$NAME$&quot;=dword:$VALUE$$END$" description="32-bit integer value (REG_DWORD)" toReformat="false" toShortenFQNames="false">
+    <variable name="NAME" expression="" defaultValue="&quot;Name&quot;" alwaysStopAt="true"/>
+    <variable name="VALUE" expression="" defaultValue="&quot;00000000&quot;" alwaysStopAt="true"/>
+    <context><option name="REG" value="true"/></context>
+  </template>
+  <template name="hex" value="&quot;$NAME$&quot;=hex:$VALUE$$END$" description="Binary value (REG_BINARY)" toReformat="false" toShortenFQNames="false">
+    <variable name="NAME" expression="" defaultValue="&quot;Name&quot;" alwaysStopAt="true"/>
+    <variable name="VALUE" expression="" defaultValue="&quot;00&quot;" alwaysStopAt="true"/>
+    <context><option name="REG" value="true"/></context>
+  </template>
+  <template name="expand" value="&quot;$NAME$&quot;=hex(2):$VALUE$$END$" description="Expandable string value (REG_EXPAND_SZ)" toReformat="false" toShortenFQNames="false">
+    <variable name="NAME" expression="" defaultValue="&quot;Name&quot;" alwaysStopAt="true"/>
+    <variable name="VALUE" expression="" defaultValue="&quot;00,00&quot;" alwaysStopAt="true"/>
+    <context><option name="REG" value="true"/></context>
+  </template>
+  <template name="multi" value="&quot;$NAME$&quot;=hex(7):$VALUE$$END$" description="Multi-string value (REG_MULTI_SZ)" toReformat="false" toShortenFQNames="false">
+    <variable name="NAME" expression="" defaultValue="&quot;Name&quot;" alwaysStopAt="true"/>
+    <variable name="VALUE" expression="" defaultValue="&quot;00,00,00,00&quot;" alwaysStopAt="true"/>
+    <context><option name="REG" value="true"/></context>
+  </template>
+  <template name="qword" value="&quot;$NAME$&quot;=hex(b):$VALUE$$END$" description="64-bit integer value (REG_QWORD)" toReformat="false" toShortenFQNames="false">
+    <variable name="NAME" expression="" defaultValue="&quot;Name&quot;" alwaysStopAt="true"/>
+    <variable name="VALUE" expression="" defaultValue="&quot;00,00,00,00,00,00,00,00&quot;" alwaysStopAt="true"/>
+    <context><option name="REG" value="true"/></context>
+  </template>
+  <template name="delval" value="&quot;$NAME$&quot;=-$END$" description="Delete value entry" toReformat="false" toShortenFQNames="false">
+    <variable name="NAME" expression="" defaultValue="&quot;Name&quot;" alwaysStopAt="true"/>
+    <context><option name="REG" value="true"/></context>
+  </template>
+</templateSet>

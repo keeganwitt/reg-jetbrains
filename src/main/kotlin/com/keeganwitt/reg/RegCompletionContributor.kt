@@ -9,26 +9,25 @@ class RegCompletionContributor : CompletionContributor() {
     override fun fillCompletionVariants(parameters: CompletionParameters, result: CompletionResultSet) {
         val source = parameters.originalFile.viewProvider.document?.charsSequence ?: return
         val offset = parameters.offset.coerceAtMost(source.length)
-        val lexer = RegLexer()
-        lexer.start(source)
-        var tokenAtCaret: com.intellij.psi.tree.IElementType? = null
-        while (lexer.tokenType != null && lexer.tokenStart < offset) {
-            tokenAtCaret = lexer.tokenType
-            if (lexer.tokenEnd >= offset) break
-            lexer.advance()
-        }
+        val tokenAtCaret = if (offset > 0) parameters.originalFile.findElementAt(offset - 1)?.node?.elementType else null
         if (tokenAtCaret in listOf(RegTokens.COMMENT, RegTokens.STRING, RegTokens.ESCAPE, RegTokens.NAME,
                 RegTokens.NUMBER, RegTokens.CONTINUATION)) return
         val before = source.subSequence(0, offset).toString()
         val line = before.substringAfterLast('\n').substringAfterLast('\r')
         val trimmed = line.trimStart('\uFEFF', ' ', '\t')
-        if (!before.contains('\n') && !before.contains('\r') && !trimmed.startsWith("[")) {
+        val beforeLine = before.dropLast(line.length)
+        val onlyLeadingTrivia = beforeLine.lineSequence().all {
+            val t = it.trimStart('\uFEFF', ' ', '\t')
+            t.isEmpty() || t.startsWith(";")
+        }
+        if (onlyLeadingTrivia && !trimmed.startsWith("[")) {
             val prefix = trimmed
             val matches = result.withPrefixMatcher(prefix)
             RegLexer.HEADERS.forEach { matches.addElement(LookupElementBuilder.create(it).withTypeText("Registry file header")) }
             return
         }
-        if (trimmed.startsWith("[") && ']' !in trimmed) {
+        if (trimmed.startsWith("[")) {
+            if (']' in trimmed) return
             val path = trimmed.removePrefix("[").removePrefix("-")
             if ('\\' in path) return
             val matches = result.withPrefixMatcher(path)

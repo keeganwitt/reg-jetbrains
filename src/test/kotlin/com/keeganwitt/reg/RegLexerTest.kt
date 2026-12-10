@@ -51,4 +51,25 @@ class RegLexerTest : TestCase() {
         val source = "\uFEFFREGEDIT4\n\"a\"=hex(zz):xx,#\\\n\"b\"=\"unfinished\\\n[]"
         assertEquals(source, tokens(source).joinToString("") { it.text })
     }
+
+    fun testHexTypeRespectsBufferEndOffset() {
+        val source = "@=hex(2):00,00"
+        val lexer = RegLexer()
+        val endOffset = source.indexOf(':')
+        lexer.start(source, 0, endOffset, 0)
+        while (lexer.tokenType != null) {
+            assertTrue("tokenEnd ${lexer.tokenEnd} > $endOffset", lexer.tokenEnd <= endOffset)
+            lexer.advance()
+        }
+    }
+
+    fun testSectionPathWithEmbeddedBracketAndTrailingComment() {
+        val embedded = tokens("[HKEY_CURRENT_USER\\Software\\My[App]]")
+        assertEquals("HKEY_CURRENT_USER\\Software\\My[App]", embedded.single { it.type == RegTokens.PATH }.text)
+        assertEquals(1, embedded.count { it.type == RegTokens.RIGHT_BRACKET })
+
+        val commented = tokens("[HKEY_CURRENT_USER\\Software\\Foo] ; [note]")
+        assertEquals("HKEY_CURRENT_USER\\Software\\Foo", commented.single { it.type == RegTokens.PATH }.text)
+        assertEquals("; [note]", commented.single { it.type == RegTokens.COMMENT }.text)
+    }
 }

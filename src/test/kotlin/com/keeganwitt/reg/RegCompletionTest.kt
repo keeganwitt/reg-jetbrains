@@ -13,6 +13,7 @@ class RegCompletionTest : BasePlatformTestCase() {
 
     fun testHeaderSuggestions() {
         assertEquals(RegLexer.HEADERS.toSet(), complete("<caret>"))
+        assertEquals(RegLexer.HEADERS.toSet(), complete("; comment\n\n<caret>"))
     }
 
     fun testHeaderInsertionReplacesMultiwordPrefix() {
@@ -47,7 +48,7 @@ class RegCompletionTest : BasePlatformTestCase() {
     }
 
     fun testNoCompletionInStringsCommentsOrBytes() {
-        for (entry in listOf("; <caret>", "\"n\"=\"text<caret>\"", "\"n\"=hex:01,<caret>", "\"n\"=hex:01,\\\n02<caret>", "\"na<caret>me\"=\"v\"")) {
+        for (entry in listOf("; <caret>", "\"n\"=\"text<caret>\"", "\"n\"=hex:01,<caret>", "\"n\"=hex:01,\\\n02<caret>", "\"na<caret>me\"=\"v\"", "[HKEY_CURRENT_USER]=<caret>")) {
             assertEmpty(complete(prefix + entry))
         }
     }

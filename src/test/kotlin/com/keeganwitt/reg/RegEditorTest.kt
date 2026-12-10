@@ -60,6 +60,8 @@ class RegEditorTest : BasePlatformTestCase() {
         assertNotEmpty(highlighter.getTokenHighlights(RegTokens.STRING).toList())
         assertEquals(";", RegCommenter().lineCommentPrefix)
         assertEquals(RegTokens.RIGHT_BRACKET, RegBraceMatcher().pairs.single().rightBraceType)
+        assertNotNull(RegFileType.icon)
+        assertNotNull(RegColorSettingsPage().icon)
     }
 
     fun testColorsResolveInLightAndDarkSchemes() {

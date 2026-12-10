@@ -24,7 +24,7 @@ class RegSyntaxQuickFixProvider : ErrorQuickFixProvider, DumbAware {
             val action = RegSyntaxQuickFix(errorElement, kind)
             val range = if (kind == RegSyntaxFixKind.ASSIGNMENT) PsiTreeUtil.getParentOfType(errorElement, RegEntry::class.java)?.textRange
                 ?: errorElement.textRange else errorElement.textRange
-            if (action.edit(errorElement.containingFile) != null) builder.registerFix(action, null, null, range, null)
+            builder.registerFix(action, null, null, range, null)
         }
     }
 }
@@ -79,7 +79,7 @@ class RegSyntaxQuickFix(error: PsiErrorElement, private val kind: RegSyntaxFixKi
         val section = PsiTreeUtil.getParentOfType(error, RegSection::class.java) ?: return null
         val path = section.node.findChildByType(RegTokens.PATH) ?: return null
         if (';' in path.text || '[' in path.text || path.text.substringBefore('\\').uppercase(java.util.Locale.ROOT) !in RegCompletionContributor.ROOTS) return null
-        val offset = path.startOffset + path.textLength
+        val offset = path.startOffset + path.text.trimEnd(' ', '\t').length
         return RegTextEdit(TextRange(offset, offset), "]")
     }
 

@@ -31,6 +31,8 @@ class RegSyntaxQuickFixTest : BasePlatformTestCase() {
     fun testClosingSectionBracketPreservesFollowingEntries() {
         apply("REGEDIT4\n[HKEY_CURRENT_USER\\Example<caret>\n@=\"text\"\n[HKEY_CURRENT_USER\\Next]\n@=-",
             "Insert closing section bracket", "REGEDIT4\n[HKEY_CURRENT_USER\\Example]\n@=\"text\"\n[HKEY_CURRENT_USER\\Next]\n@=-")
+        apply("REGEDIT4\n[HKEY_CURRENT_USER\\Example   <caret>\n@=\"text\"",
+            "Insert closing section bracket", "REGEDIT4\n[HKEY_CURRENT_USER\\Example]   \n@=\"text\"")
     }
 
     fun testAssignmentInsertionForNamesDefaultAndTypes() {

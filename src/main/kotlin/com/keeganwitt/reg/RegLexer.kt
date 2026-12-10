@@ -106,9 +106,8 @@ class RegLexer : LexerBase() {
             mode == VALUE_START && matches("dword:", true) -> {
                 end = start + 6; type = RegTokens.DWORD_TYPE; nextMode = DWORD_DATA
             }
-            mode == VALUE_START && hexType.matchAt(text, start) != null -> {
-                val match = hexType.matchAt(text, start)!!
-                end = match.range.last + 1; type = RegTokens.HEX_TYPE; nextMode = HEX_DATA
+            mode == VALUE_START && matchHexType() -> {
+                type = RegTokens.HEX_TYPE; nextMode = HEX_DATA
             }
             c in "0123456789abcdefABCDEF" && mode in setOf(HEX_DATA, HEX_LINE, DWORD_DATA) -> {
                 takeWhile { it in "0123456789abcdefABCDEF" }
@@ -123,8 +122,29 @@ class RegLexer : LexerBase() {
         }
     }
 
+    private fun matchHexType(): Boolean {
+        val match = hexType.matchAt(text, start) ?: return false
+        val matchEnd = match.range.last + 1
+        if (matchEnd > limit) return false
+        end = matchEnd
+        return true
+    }
+
     private fun path() {
-        takeWhile { it != ']' && it != '\r' && it != '\n' }
+        var lineEnd = start
+        while (lineEnd < limit && text[lineEnd] != '\r' && text[lineEnd] != '\n') lineEnd++
+        var lastClose = -1
+        var i = start
+        while (i < lineEnd) {
+            if (text[i] == ']') {
+                lastClose = i
+                var next = i + 1
+                while (next < lineEnd && (text[next] == ' ' || text[next] == '\t')) next++
+                if (next < lineEnd && text[next] == ';') break
+            }
+            i++
+        }
+        end = if (lastClose != -1) lastClose else lineEnd
         type = RegTokens.PATH
     }
 
