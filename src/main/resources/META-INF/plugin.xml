@@ -7,6 +7,7 @@
         Supports Version 5.00 and REGEDIT4 files without accessing the system Registry.
     ]]></description>
     <depends>com.intellij.modules.platform</depends>
+    <depends optional="true" config-file="reg-spellchecker.xml">com.intellij.modules.spellchecker</depends>
     <extensions defaultExtensionNs="com.intellij">
         <fileType name="Windows Registry" language="Windows Registry" implementationClass="com.keeganwitt.reg.RegFileType" fieldName="INSTANCE" extensions="reg;REG"/>
         <lang.parserDefinition language="Windows Registry" implementationClass="com.keeganwitt.reg.RegParserDefinition"/>
@@ -15,7 +16,13 @@
         <completion.contributor language="Windows Registry" implementationClass="com.keeganwitt.reg.RegCompletionContributor"/>
         <lang.commenter language="Windows Registry" implementationClass="com.keeganwitt.reg.RegCommenter"/>
         <lang.braceMatcher language="Windows Registry" implementationClass="com.keeganwitt.reg.RegBraceMatcher"/>
+        <lang.quoteHandler language="Windows Registry" implementationClass="com.keeganwitt.reg.RegQuoteHandler"/>
+        <lang.foldingBuilder language="Windows Registry" implementationClass="com.keeganwitt.reg.RegFoldingBuilder"/>
+        <breadcrumbsInfoProvider implementation="com.keeganwitt.reg.RegBreadcrumbsProvider"/>
         <lang.psiStructureViewFactory language="Windows Registry" implementationClass="com.keeganwitt.reg.RegStructureViewFactory"/>
+        <gotoSymbolContributor implementation="com.keeganwitt.reg.RegGotoSymbolContributor"/>
+        <liveTemplateContext contextId="REG" implementation="com.keeganwitt.reg.RegTemplateContextType"/>
+        <defaultLiveTemplates file="/liveTemplates/Reg.xml"/>
         <formattingService implementation="com.keeganwitt.reg.RegFormattingService"/>
         <langCodeStyleSettingsProvider implementation="com.keeganwitt.reg.RegCodeStyleSettingsProvider"/>
         <platform.backend.documentation.targetProvider implementation="com.keeganwitt.reg.RegDocumentationTargetProvider"/>
@@ -24,6 +31,18 @@
                          displayName="Registry value data" groupName="Windows Registry"
                          enabledByDefault="true" level="WARNING"
                          implementationClass="com.keeganwitt.reg.RegValueDataInspection"/>
+        <localInspection language="Windows Registry" shortName="RegKeyPath"
+                         displayName="Registry key path" groupName="Windows Registry"
+                         enabledByDefault="true" level="WARNING"
+                         implementationClass="com.keeganwitt.reg.RegKeyPathInspection"/>
+        <localInspection language="Windows Registry" shortName="RegDuplicateEntry"
+                         displayName="Duplicate Registry value or section" groupName="Windows Registry"
+                         enabledByDefault="true" level="WARNING"
+                         implementationClass="com.keeganwitt.reg.RegDuplicateEntryInspection"/>
+        <localInspection language="Windows Registry" shortName="RegCompatibility"
+                         displayName="Registry format compatibility" groupName="Windows Registry"
+                         enabledByDefault="true" level="WARNING"
+                         implementationClass="com.keeganwitt.reg.RegCompatibilityInspection"/>
         <intentionAction>
             <className>com.keeganwitt.reg.RegDwordConversionIntention</className>
             <category>Windows Registry</category>
@@ -37,4 +56,15 @@
                                             bundle="messages.RegBundle" nameKey="inlay.decoded.name" descriptionKey="inlay.decoded.description"
                                             group="VALUES_GROUP"/>
     </extensions>
+    <actions>
+        <action id="Reg.NewFile" class="com.keeganwitt.reg.RegNewFileAction">
+            <add-to-group group-id="NewGroup" anchor="after" relative-to-action="NewFile"/>
+        </action>
+        <action id="Reg.CopyKeyPath" class="com.keeganwitt.reg.RegCopyKeyPathAction">
+            <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+        </action>
+        <action id="Reg.CopyDecodedValue" class="com.keeganwitt.reg.RegCopyDecodedValueAction">
+            <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+        </action>
+    </actions>
 </idea-plugin>

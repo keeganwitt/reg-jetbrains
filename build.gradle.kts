@@ -17,6 +17,7 @@ repositories {
 dependencies {
     intellijPlatform {
         intellijIdea(providers.gradleProperty("platformVersion"))
+        bundledModule("intellij.spellchecker")
         testFramework(TestFrameworkType.Platform)
         pluginVerifier()
     }

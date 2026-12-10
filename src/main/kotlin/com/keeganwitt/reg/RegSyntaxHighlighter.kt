@@ -49,7 +49,7 @@ class RegSyntaxHighlighterFactory : SyntaxHighlighterFactory() {
 
 class RegColorSettingsPage : ColorSettingsPage {
     override fun getDisplayName() = "Windows Registry"
-    override fun getIcon(): Icon? = null
+    override fun getIcon(): Icon = RegIcons.FILE
     override fun getHighlighter() = RegSyntaxHighlighter()
     override fun getAdditionalHighlightingTagToDescriptorMap(): Map<String, TextAttributesKey>? = null
     override fun getColorDescriptors() = com.intellij.openapi.options.colors.ColorDescriptor.EMPTY_ARRAY

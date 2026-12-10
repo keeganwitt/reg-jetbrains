@@ -1,0 +1,5 @@
+<idea-plugin>
+    <extensions defaultExtensionNs="com.intellij">
+        <spellchecker.support language="Windows Registry" implementationClass="com.keeganwitt.reg.RegSpellcheckingStrategy"/>
+    </extensions>
+</idea-plugin>

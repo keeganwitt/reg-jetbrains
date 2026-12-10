@@ -2,9 +2,14 @@ package com.keeganwitt.reg
 
 import com.intellij.lang.Language
 import com.intellij.openapi.fileTypes.LanguageFileType
+import com.intellij.openapi.util.IconLoader
 import com.intellij.psi.tree.IElementType
 import com.intellij.psi.tree.IFileElementType
 import javax.swing.Icon
+
+object RegIcons {
+    val FILE: Icon = IconLoader.getIcon("/icons/regFile.svg", RegIcons::class.java)
+}
 
 object RegLanguage : Language("Windows Registry")
 
@@ -12,7 +17,7 @@ object RegFileType : LanguageFileType(RegLanguage) {
     override fun getName() = "Windows Registry"
     override fun getDescription() = "Windows Registry file"
     override fun getDefaultExtension() = "reg"
-    override fun getIcon(): Icon? = null
+    override fun getIcon(): Icon = RegIcons.FILE
 }
 
 object RegTokens {

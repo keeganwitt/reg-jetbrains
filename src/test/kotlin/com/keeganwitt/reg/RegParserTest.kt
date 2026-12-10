@@ -70,6 +70,9 @@ class RegParserTest : BasePlatformTestCase() {
     fun testValuesOutsideSectionsAndUnclosedSections() {
         assertTrue(errors("REGEDIT4\n@=\"a\"").any { "inside" in it })
         assertTrue(errors("REGEDIT4\n[HKEY_CURRENT_USER\n").any { "closing ]" in it })
+        assertTrue(errors("REGEDIT4\n[]\n@=\"a\"").any { "inside" in it })
+        assertTrue(errors("REGEDIT4\n$section\n\"n\"=dword: 1").any { "whitespace" in it })
+        assertEmpty(errors("REGEDIT4\n[HKEY_CURRENT_USER\\Software\\My[App]]\n@=\"ok\""))
     }
 
     fun testRecoveryAfterBrokenStringAndContinuation() {

@@ -27,6 +27,36 @@ class RegEntry(node: ASTNode) : ASTWrapperPsiElement(node) {
             .ifEmpty { if (valid) "\"\"" else "<invalid value>" }
     }
 
+    fun enclosingSection(): RegSection? =
+        generateSequence(prevSibling) { it.prevSibling }.firstOrNull { it is RegSection } as? RegSection
+
+    fun hexTypeId(): BigInteger? {
+        val first = valueTokens.firstOrNull() ?: return null
+        if (first.elementType != RegTokens.HEX_TYPE) return null
+        return first.text.substringAfter('(', "3").substringBefore(')').substringBefore(':').toBigIntegerOrNull(16)
+    }
+
+    fun decodedCopyText(): String? {
+        if (!valid) return null
+        val value = valueTokens
+        val first = value.firstOrNull() ?: return null
+        if (first.elementType == RegTokens.VALUE_QUOTE) return quotedStringValue()
+        if (first.elementType == RegTokens.DWORD_TYPE) {
+            val number = value.singleOrNull { it.elementType == RegTokens.NUMBER } ?: return null
+            return BigInteger(number.text, 16).toString()
+        }
+        val typeId = hexTypeId() ?: return null
+        val numbers = value.filter { it.elementType == RegTokens.NUMBER }
+        if (numbers.size > RegValueDecoder.MAX_DECODE_BYTES) return null
+        val bytes = ByteArray(numbers.size) { numbers[it].text.toInt(16).toByte() }
+        val header = containingFile.node.findChildByType(RegTokens.HEADER_NODE)
+        val headerText = header?.findChildByType(RegTokens.HEADER)?.text
+        if ((header == null || PsiTreeUtil.hasErrorElements(header.psi)) && typeId in listOf(1, 2, 7).map { it.toBigInteger() }) return null
+        val charset = if (headerText == "REGEDIT4") legacyCharset(bytes) else StandardCharsets.UTF_16LE
+        val decoded = RegValueDecoder.decode(typeId, bytes, charset)
+        return if (decoded.problem == null) decoded.raw else null
+    }
+
     fun quotedStringValue(): String? {
         if (!valid || valueTokens.firstOrNull()?.elementType != RegTokens.VALUE_QUOTE) return null
         return unescape(valueTokens.filter { it.elementType == RegTokens.STRING || it.elementType == RegTokens.ESCAPE }.joinToString("") { it.text })
